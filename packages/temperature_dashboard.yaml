@@ -1,0 +1,39 @@
+# Sensors behind dashboards/temperature.yaml.
+#
+# Replace the placeholders here and in the dashboard file:
+#   climate.your_thermostat   your thermostat
+#   weather.your_weather      your weather integration
+# If Home Assistant is set to Celsius, change every "°F" below to "°C".
+
+template:
+  - sensor:
+      - name: Thermostat Inside Temperature
+        unique_id: temperature_dashboard_inside
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°F"
+        state: "{{ state_attr('climate.your_thermostat', 'current_temperature') }}"
+        availability: "{{ is_number(state_attr('climate.your_thermostat', 'current_temperature')) }}"
+
+      # Have a physical outdoor sensor? Use this instead in both templates:
+      #   states('sensor.your_outdoor_sensor')
+      - name: Thermostat Outside Temperature
+        unique_id: temperature_dashboard_outside
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°F"
+        state: "{{ state_attr('weather.your_weather', 'temperature') }}"
+        availability: "{{ is_number(state_attr('weather.your_weather', 'temperature')) }}"
+
+      # Positive when it is warmer outside than inside. No device_class: Home
+      # Assistant would convert a difference as if it were an absolute reading.
+      - name: Thermostat Outside Difference
+        unique_id: temperature_dashboard_difference
+        icon: mdi:thermometer-lines
+        unit_of_measurement: "°F"
+        state: >-
+          {{ (states('sensor.thermostat_outside_temperature') | float
+              - states('sensor.thermostat_inside_temperature') | float) | round(1) }}
+        availability: >-
+          {{ is_number(states('sensor.thermostat_outside_temperature'))
+             and is_number(states('sensor.thermostat_inside_temperature')) }}

@@ -1,0 +1,54 @@
+# Replace climate.your_thermostat and weather.your_weather with your entities.
+# The sensor.thermostat_* entities come from packages/temperature_dashboard.yaml.
+title: Temperature
+views:
+  - title: Temperature
+    path: temperature
+    icon: mdi:thermometer
+    type: masonry
+    cards:
+      - type: thermostat
+        entity: climate.your_thermostat
+        name: Thermostat
+
+      - type: glance
+        title: Right now
+        columns: 3
+        entities:
+          - entity: sensor.thermostat_inside_temperature
+            name: Inside
+            icon: mdi:home-thermometer
+          - entity: sensor.thermostat_outside_temperature
+            name: Outside
+            icon: mdi:sun-thermometer
+          - entity: sensor.thermostat_outside_difference
+            name: Difference
+
+      # The climate entity draws current temperature, target and heating/cooling.
+      - type: history-graph
+        title: Last 24 hours
+        hours_to_show: 24
+        entities:
+          - entity: climate.your_thermostat
+            name: Thermostat
+          - entity: sensor.thermostat_outside_temperature
+            name: Outside
+
+      - type: weather-forecast
+        entity: weather.your_weather
+        name: Outside
+        forecast_type: daily
+
+      # Uses long-term statistics, so it fills in from the day you install this.
+      - type: statistics-graph
+        title: Last 30 days
+        chart_type: line
+        period: day
+        days_to_show: 30
+        stat_types:
+          - mean
+        entities:
+          - entity: sensor.thermostat_inside_temperature
+            name: Inside
+          - entity: sensor.thermostat_outside_temperature
+            name: Outside
